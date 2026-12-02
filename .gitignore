@@ -4,6 +4,7 @@
 !.env.example
 .n8n/
 n8n_data/
+gitea_data/
 *.sqlite*
 *.log
 
@@ -12,17 +13,51 @@ credentials/
 secrets/
 *.pem
 *.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_rsa.*
 client_secret*.json
+client-secret*.json
+oauth-client*.json
+oauth-credentials*.json
+service-account*.json
+*service-account-key*.json
+*.credentials.json
+*.session
+*.session.json
 backups/
 *.tar.gz
+*.zip
+
+# Private runtime exports and execution evidence
+runtime-exports/
+private-exports/
+execution-data/
+execution-exports/
+artifacts/private/
 
 # Maintainer-only authoring and governance resources
 AGENTS.md
 EXTRACT-FIRST.md
 .github/
 instructor/
+deploy/
+infra/
+scripts/
+compose.factory.yaml
 docs/PROJECT-STATUS.md
 docs/ARTIFACT-INVENTORY.md
+
+# Terraform state, plans and local variables (state lives in S3)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl.bak
 
 # Local editor, agent, and operating-system state
 .agents/
