@@ -13,7 +13,7 @@ Session 0 is pre-work and is separate from the five mandatory 90-minute implemen
 | Milestone | Scope | Current gate |
 |---|---|---|
 | 0.1 — Docker and n8n Installation | Local Docker Compose runtime, persistence, backup, and verification plan | Runtime Verified on 2026-11-26 |
-| 0.2 — Understanding n8n Fundamentals | Workflow editor, nodes, data flow, expressions, execution inspection, and an independently tested fundamentals workflow | Authorized; implementation pending |
+| 0.2 — Understanding n8n Fundamentals | Workflow editor, nodes, data flow, expressions, execution inspection, and an independently tested fundamentals workflow | Runtime Verified on 2026-11-26 |
 | 0.3 — OpenAI Credentials and Connectivity Testing | Reserved; do not implement until requested | Planned |
 | 0.4 — Google OAuth and API Credentials | Reserved; do not implement until requested | Planned |
 | 0.5 — Sample Data Preparation | Reserved; do not implement until requested | Planned |

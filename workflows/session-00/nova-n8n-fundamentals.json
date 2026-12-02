@@ -1,0 +1,102 @@
+{
+  "name": "CH00 - n8n Fundamentals",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-720, 0],
+      "id": "0f50b94f-c522-4b2d-b5d4-35812db6dbe2",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"learner_name\": \"NOVA Learner\",\n  \"topic\": \"n8n fundamentals\",\n  \"score\": 82,\n  \"threshold\": 70\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-480, 0],
+      "id": "d28d5a94-207d-4440-9929-598117f01757",
+      "name": "Create Sample Item"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({\n  learner_name: $json.learner_name,\n  topic: $json.topic,\n  score: Number($json.score),\n  threshold: Number($json.threshold),\n  normalized_name: String($json.learner_name).toUpperCase(),\n  passed: Number($json.score) >= Number($json.threshold),\n  summary: `${$json.learner_name} scored ${$json.score}/${$json.threshold}`\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-240, 0],
+      "id": "0e931f39-2431-44e0-809d-096e3f8c9aca",
+      "name": "Transform with Expressions"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ed51fe03-680f-47df-be67-145762e69e56",
+              "leftValue": "={{ $json.passed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [0, 0],
+      "id": "7096408b-e4dc-45d8-85ad-912a658fa980",
+      "name": "Score Meets Threshold"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({\n  status: 'PASS',\n  message: `${$json.normalized_name} completed ${$json.topic}.`,\n  score: $json.score,\n  threshold: $json.threshold\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, -96],
+      "id": "c35e7aa7-f092-4120-98d0-873a2371f079",
+      "name": "Return Pass Result"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({\n  status: 'REVIEW',\n  message: `${$json.normalized_name} should review ${$json.topic}.`,\n  score: $json.score,\n  threshold: $json.threshold\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 96],
+      "id": "1d5dc284-b057-4058-8042-b5d3671750fa",
+      "name": "Return Review Result"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {"main": [[{"node": "Create Sample Item", "type": "main", "index": 0}]]},
+    "Create Sample Item": {"main": [[{"node": "Transform with Expressions", "type": "main", "index": 0}]]},
+    "Transform with Expressions": {"main": [[{"node": "Score Meets Threshold", "type": "main", "index": 0}]]},
+    "Score Meets Threshold": {"main": [[{"node": "Return Pass Result", "type": "main", "index": 0}], [{"node": "Return Review Result", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"},
+  "tags": []
+}

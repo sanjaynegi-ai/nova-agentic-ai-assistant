@@ -21,6 +21,7 @@ Build a private, reproducible learning environment using one n8n Community Editi
 5. [Back up, restore, upgrade, and roll back](backup-and-restore.md).
 6. Use [troubleshooting](troubleshooting.md) when expected results differ.
 7. Record evidence in the [Milestone 0.1 verification checklist](../../tests/session-00-verification.md).
+8. [Learn n8n fundamentals](n8n-fundamentals.md) (Milestone 0.2).
 
 ## Local architecture
 
@@ -37,14 +38,16 @@ Milestone 0.1 ends after local owner creation and persistence verification. Cred
 
 ## Session 0 milestone sequence
 
-Session 0 is pre-work, separate from the five mandatory 90-minute implementation sessions. Milestone 0.1 is implemented and Runtime Verified; Milestone 0.2 is the next authorized milestone.
+Session 0 is pre-work, separate from the five mandatory 90-minute implementation sessions. Milestones 0.1 and 0.2 are implemented and Runtime Verified. Milestone 0.3 remains planned and must not be implemented until explicitly authorized.
 
 1. **0.1 — Docker and n8n Installation** — Runtime Verified.
-2. **0.2 — Understanding n8n Fundamentals** — next authorized milestone.
+2. **0.2 — Understanding n8n Fundamentals** — Runtime Verified.
 3. **0.3 — OpenAI Credentials and Connectivity Testing** — planned.
 4. **0.4 — Google OAuth and API Credentials** — planned.
 5. **0.5 — Sample Data Preparation** — planned.
 6. **0.6 — Final Verification and GitHub Promotion** — planned.
+
+Next planned milestone: [0.3 — OpenAI Credentials and Connectivity Testing](credentials-setup.md). Do not begin it until explicitly authorized.
 
 ## Official sources
 
