@@ -1,0 +1,422 @@
+{
+  "name": "NOVA Factory - Setup Gitea",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -900,
+        0
+      ],
+      "id": "daf1a1de-c0c4-554c-9d7e-7ca34c5471ff",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"gitea_api\": \"http://gitea:3000/api/v1\",\n  \"owner\": \"nova-admin\",\n  \"repo\": \"nova-config\",\n  \"bot_login\": \"nova-bot\",\n  \"webhook_url\": \"http://n8n:5678/webhook/nova-factory-intake\",\n  \"webhook_secret\": \"REPLACE_WITH_THE_SAME_LONG_RANDOM_SECRET_AS_THE_N8N_WEBHOOK_CREDENTIAL\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -680,
+        0
+      ],
+      "id": "2267e77c-a7db-5ff1-9b16-0f159ff5147d",
+      "name": "Factory Settings",
+      "notes": "Uses the 'Gitea admin token' credential on every HTTP node. Run once."
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Factory Settings').first().json.gitea_api + '/user/repos' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $('Factory Settings').first().json.repo, description: 'Settings maintained by the NOVA code factory', auto_init: true, default_branch: 'main', private: false }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -460,
+        0
+      ],
+      "id": "2b398370-0376-57a8-a6d9-3d9982e82f9e",
+      "name": "Create Repository",
+      "onError": "continueErrorOutput",
+      "notes": "Credential: Header Auth named 'Gitea admin token' (Name: Authorization, Value: token <Gitea admin token>)"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Factory Settings').first().json.gitea_api + '/repos/' + $('Factory Settings').first().json.owner + '/' + $('Factory Settings').first().json.repo + '/collaborators/' + $('Factory Settings').first().json.bot_login }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        },
+        "method": "PUT",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ permission: 'write' }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -240,
+        0
+      ],
+      "id": "5dce66ba-9648-56c9-a591-6d78694f5d2c",
+      "name": "Add Bot as Collaborator",
+      "onError": "continueErrorOutput",
+      "notes": "Credential: Header Auth named 'Gitea admin token' (Name: Authorization, Value: token <Gitea admin token>)"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Factory Settings').first().json.gitea_api + '/repos/' + $('Factory Settings').first().json.owner + '/' + $('Factory Settings').first().json.repo + '/contents/config/search-defaults.json' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ branch: 'main', message: 'Seed config/search-defaults.json', content: 'ewogICJxIjogIlB5dGhvbiBEZXZlbG9wZXIiLAogICJjb3VudHJ5IjogIiIsCiAgIndvcmxkd2lkZSI6IGZhbHNlLAogICJleGNsdWRlX3dvcmxkd2lkZSI6IGZhbHNlLAogICJzZW5pb3JpdHkiOiAiIiwKICAiZW1wbG95bWVudF90eXBlIjogIkZ1bGwgVGltZSIsCiAgInNvcnQiOiAicmVjZW50IiwKICAibWF4X3Jlc3VsdHMiOiA1Cn0K' }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -20,
+        0
+      ],
+      "id": "25520c5b-96f4-5c96-86ec-7b7651b271dc",
+      "name": "Seed config/search-defaults.json",
+      "onError": "continueErrorOutput",
+      "notes": "Credential: Header Auth named 'Gitea admin token' (Name: Authorization, Value: token <Gitea admin token>)"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Factory Settings').first().json.gitea_api + '/repos/' + $('Factory Settings').first().json.owner + '/' + $('Factory Settings').first().json.repo + '/contents/prompts/cover-note-style.md' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ branch: 'main', message: 'Seed prompts/cover-note-style.md', content: 'IyBDb3ZlciBub3RlIHN0eWxlCgotIEtlZXAgdGhlIG5vdGUgdW5kZXIgMTUwIHdvcmRzLgotIE9wZW4gd2l0aCB0aGUgcm9sZSBhbmQgY29tcGFueS4KLSBVc2Ugb25seSBmYWN0cyBmcm9tIHRoZSBjYW5kaWRhdGUgcHJvZmlsZS4gTmV2ZXIgaW52ZW50IHNraWxscywgZW1wbG95ZXJzLCBvciBhY2hpZXZlbWVudHMuCi0gTWVudGlvbiBvbmUgcmVsZXZhbnQgc2tpbGwgb3IgcHJvamVjdCBhbmQgb25lIGhvbmVzdCBnYXAuCi0gRnJpZW5kbHksIHByb2Zlc3Npb25hbCB0b25lLiBObyBidXp6d29yZHMuCg==' }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        200,
+        0
+      ],
+      "id": "26b88825-a54a-5279-9497-36864f8666eb",
+      "name": "Seed prompts/cover-note-style.md",
+      "onError": "continueErrorOutput",
+      "notes": "Credential: Header Auth named 'Gitea admin token' (Name: Authorization, Value: token <Gitea admin token>)"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Factory Settings').first().json.gitea_api + '/repos/' + $('Factory Settings').first().json.owner + '/' + $('Factory Settings').first().json.repo + '/contents/learnings/lessons.jsonl' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ branch: 'main', message: 'Seed learnings/lessons.jsonl', content: 'eyJkYXRlIjogIjIwMjYtMTItMDEiLCAidGVhbSI6ICJzZWVkIiwgImlzc3VlIjogMCwgInByb2JsZW0iOiAiQSBjaGFuZ2UgZWRpdGVkIHNldHRpbmdzIHRoZSBpc3N1ZSBkaWQgbm90IG1lbnRpb24uIiwgInJ1bGUiOiAiQ2hhbmdlIG9ubHkgd2hhdCB0aGUgaXNzdWUgYXNrcyBmb3IuIEtlZXAgZXZlcnkgb3RoZXIga2V5LCB2YWx1ZSBhbmQgbGluZSB1bmNoYW5nZWQuIn0K' }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        420,
+        0
+      ],
+      "id": "2383d28a-d1fd-5003-9d2c-af76dfa402da",
+      "name": "Seed learnings/lessons.jsonl",
+      "onError": "continueErrorOutput",
+      "notes": "Credential: Header Auth named 'Gitea admin token' (Name: Authorization, Value: token <Gitea admin token>)"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Factory Settings').first().json.gitea_api + '/repos/' + $('Factory Settings').first().json.owner + '/' + $('Factory Settings').first().json.repo + '/branch_protections' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ branch_name: 'main', rule_name: 'main', enable_push: false, required_approvals: 1 }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        640,
+        0
+      ],
+      "id": "2f56b5b1-a99e-50e8-a4c6-605f2380b16e",
+      "name": "Protect main Branch",
+      "onError": "continueErrorOutput",
+      "notes": "Credential: Header Auth named 'Gitea admin token' (Name: Authorization, Value: token <Gitea admin token>)"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Factory Settings').first().json.gitea_api + '/repos/' + $('Factory Settings').first().json.owner + '/' + $('Factory Settings').first().json.repo + '/hooks' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        },
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ type: 'gitea', active: true, events: ['issues'], config: { url: $('Factory Settings').first().json.webhook_url, content_type: 'json' }, authorization_header: 'Bearer ' + $('Factory Settings').first().json.webhook_secret }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        860,
+        0
+      ],
+      "id": "88ea014d-e088-58fc-bd50-31bb692fd78f",
+      "name": "Create Webhook",
+      "onError": "continueErrorOutput",
+      "notes": "Credential: Header Auth named 'Gitea admin token' (Name: Authorization, Value: token <Gitea admin token>)"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({\n  status: 'success',\n  message: 'Repository created, seeded, protected, and connected to the n8n intake webhook.',\n  repo_url: 'http://localhost:3000/' + $('Factory Settings').first().json.owner + '/' + $('Factory Settings').first().json.repo\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        -100
+      ],
+      "id": "6c138cee-da44-53c5-b776-c80e081c84aa",
+      "name": "Setup Complete"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({\n  status: 'setup_failed',\n  message: 'A setup step failed: ' + String($json.error?.message ?? $json.error ?? 'unknown') + '. If the repository already exists, delete it in Gitea and run again.'\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        140
+      ],
+      "id": "fe154298-43b9-5d16-b5bb-a69535dd1c95",
+      "name": "Setup Failed"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Factory Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Factory Settings": {
+      "main": [
+        [
+          {
+            "node": "Create Repository",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Repository": {
+      "main": [
+        [
+          {
+            "node": "Add Bot as Collaborator",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Setup Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Bot as Collaborator": {
+      "main": [
+        [
+          {
+            "node": "Seed config/search-defaults.json",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Setup Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seed config/search-defaults.json": {
+      "main": [
+        [
+          {
+            "node": "Seed prompts/cover-note-style.md",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Setup Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seed prompts/cover-note-style.md": {
+      "main": [
+        [
+          {
+            "node": "Seed learnings/lessons.jsonl",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Setup Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seed learnings/lessons.jsonl": {
+      "main": [
+        [
+          {
+            "node": "Protect main Branch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Setup Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Protect main Branch": {
+      "main": [
+        [
+          {
+            "node": "Create Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Setup Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Webhook": {
+      "main": [
+        [
+          {
+            "node": "Setup Complete",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Setup Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "novaFactorySetup",
+  "tags": []
+}

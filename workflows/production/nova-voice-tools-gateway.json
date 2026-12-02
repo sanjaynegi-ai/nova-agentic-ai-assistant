@@ -1,0 +1,389 @@
+{
+  "name": "NOVA - Voice Tools Gateway",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nova-voice/search-jobs",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -700,
+        -160
+      ],
+      "id": "076892e4-d7e3-50eb-8348-604a25c2fc8c",
+      "name": "Voice: Search Jobs",
+      "webhookId": "b7bd4545-377a-5c93-9f53-9b40b87e4f62",
+      "notes": "Credential: Header Auth 'Voice gateway secret' (Name: Authorization, Value: Bearer <secret>). Use the same value in ElevenLabs."
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const b = $json.body ?? {};\n  const n = Number(b.max_results ?? 3);\n  return {\n    q: String(b.q ?? b.query ?? '').slice(0, 200),\n    country: String(b.country ?? ''),\n    seniority: String(b.seniority ?? ''),\n    employment_type: String(b.employment_type ?? ''),\n    sort: String(b.sort ?? 'relevant'),\n    page: 1,\n    max_results: Number.isInteger(n) && n >= 1 && n <= 5 ? n : 3\n  };\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -480,
+        -160
+      ],
+      "id": "fc73db0c-cafc-5407-afb5-e5d17f2b062f",
+      "name": "Search Request",
+      "notes": "Voice answers stay short: at most 5 jobs."
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "novaSearchJobs01",
+          "mode": "id",
+          "cachedResultName": "NOVA - Search Jobs"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "q": "={{ $json.q }}",
+            "country": "={{ $json.country }}",
+            "seniority": "={{ $json.seniority }}",
+            "employment_type": "={{ $json.employment_type }}",
+            "sort": "={{ $json.sort }}",
+            "page": "={{ $json.page }}",
+            "max_results": "={{ $json.max_results }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "q",
+              "displayName": "q",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "seniority",
+              "displayName": "seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "employment_type",
+              "displayName": "employment_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sort",
+              "displayName": "sort",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "page",
+              "displayName": "page",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "max_results",
+              "displayName": "max_results",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -260,
+        -160
+      ],
+      "id": "6021ffa3-f165-58b6-9242-6a5e9f0e3781",
+      "name": "Run Search Jobs"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const jobs = Array.isArray($json.jobs) ? $json.jobs : [];\n  let speech;\n  if ($json.status === 'success') {\n    speech = 'I found ' + jobs.length + ' job' + (jobs.length === 1 ? '' : 's') + ' on Himalayas. ' +\n      jobs.map((j, i) => (i + 1) + '. ' + j.job_title + ' at ' + j.company + '.').join(' ');\n  } else if ($json.status === 'no_results') {\n    speech = 'I could not find matching jobs on Himalayas. Try fewer filters or different keywords.';\n  } else {\n    speech = 'The job search did not work: ' + String($json.message ?? 'unknown problem');\n  }\n  return {\n    status: $json.status ?? 'error',\n    speech,\n    jobs: jobs.map((j, i) => ({ number: i + 1, job_guid: j.job_guid, title: j.job_title, company: j.company, application_link: j.application_link })),\n    source: 'Himalayas (https://himalayas.app)'\n  };\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -40,
+        -160
+      ],
+      "id": "383370d0-d34c-57fa-af2a-f72dd415587a",
+      "name": "Speak Search Results"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        180,
+        -160
+      ],
+      "id": "eba5eb9e-c0b7-5418-963e-b6f9e4701162",
+      "name": "Respond Search"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nova-voice/application-pack",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -700,
+        160
+      ],
+      "id": "a0f1dfec-a360-51a0-a668-b301f9b56bed",
+      "name": "Voice: Application Pack",
+      "webhookId": "e6f94027-857c-5ca3-a9fc-46daa3c0227d",
+      "notes": "Credential: Header Auth 'Voice gateway secret' (Name: Authorization, Value: Bearer <secret>). Use the same value in ElevenLabs."
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({\n  job_guid: String($json.body?.job_guid ?? ''),\n  candidate_id: 'C001'\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -480,
+        160
+      ],
+      "id": "09fe1cc7-5c03-5f6b-a262-557591487c34",
+      "name": "Pack Request",
+      "notes": "candidate_id is fixed: a public caller can never choose whose profile is used."
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "novaAppPackTeam1",
+          "mode": "id",
+          "cachedResultName": "NOVA - Application Pack (Team)"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "job_guid": "={{ $json.job_guid }}",
+            "candidate_id": "={{ $json.candidate_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "job_guid",
+              "displayName": "job_guid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "candidate_id",
+              "displayName": "candidate_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        -260,
+        160
+      ],
+      "id": "0cf09632-be65-510c-bb73-ddf5056072b3",
+      "name": "Run Application Pack"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const s = $json.status;\n  let speech;\n  if (s === 'ready_for_human_review') {\n    speech = 'Your application pack for ' + $json.job_title + ' at ' + $json.company + ' is ready. Match score ' + $json.match_score +\n      ' out of 100. ' + ($json.gaps?.length ? 'Main gap: ' + $json.gaps[0] + '. ' : '') +\n      'The reviewed cover note is ready for you to read. Nothing has been sent.';\n  } else if (s === 'skipped_low_match') {\n    speech = 'This job is a weak match, with a score of ' + $json.score + ', so I did not write a cover note.';\n  } else if (s === 'needs_human_review') {\n    speech = 'The reviewer rejected the cover note twice, so it needs your review before use.';\n  } else {\n    speech = 'I could not make the application pack: ' + String($json.message ?? 'unknown problem');\n  }\n  return { status: s ?? 'error', speech, match_score: $json.match_score ?? $json.score ?? null, gaps: $json.gaps ?? [], cover_note: $json.cover_note ?? '' };\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -40,
+        160
+      ],
+      "id": "997bba91-db62-569b-8783-5383dbf9f696",
+      "name": "Speak Pack Result"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        180,
+        160
+      ],
+      "id": "436b5a38-bf89-5277-90ac-d01eb28d11b1",
+      "name": "Respond Pack"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Voice: Search Jobs": {
+      "main": [
+        [
+          {
+            "node": "Search Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Request": {
+      "main": [
+        [
+          {
+            "node": "Run Search Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Search Jobs": {
+      "main": [
+        [
+          {
+            "node": "Speak Search Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speak Search Results": {
+      "main": [
+        [
+          {
+            "node": "Respond Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice: Application Pack": {
+      "main": [
+        [
+          {
+            "node": "Pack Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pack Request": {
+      "main": [
+        [
+          {
+            "node": "Run Application Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Application Pack": {
+      "main": [
+        [
+          {
+            "node": "Speak Pack Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speak Pack Result": {
+      "main": [
+        [
+          {
+            "node": "Respond Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "novaVoiceGateway",
+  "tags": []
+}

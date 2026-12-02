@@ -148,6 +148,21 @@ automatically submit them.
 - [Proactive Assistant](docs/05-proactive-assistant/README.md)
 - [Advanced Topics](docs/06-advanced-topics/README.md)
 
+## The Four Levels: Prompt → Agent → Graph → Code Factory
+
+After Chapter 0, follow these four levels in order. Each one builds on the last and changes one thing: who decides the next step.
+
+| Level | What you build | Guide |
+|---|---|---|
+| 1. Prompt | Design a job search workflow with an LLM; it runs with no AI | [Level 1 — Prompt](docs/four-levels/level-1-prompt.md) |
+| 2. Agent | NOVA chat agent with email, calendar and job tools | [Level 2 — Agent](docs/four-levels/level-2-agent.md) |
+| 3. Graph | A team of agents (Matcher → Writer → Reviewer) with fixed handoffs | [Level 3 — Graph](docs/four-levels/level-3-graph.md) |
+| 4. Code Factory | Issues trigger agent teams that open pull requests and share lessons | [Level 4 — Code Factory](docs/four-levels/level-4-code-factory.md) |
+
+Start with the [Four Levels overview](docs/four-levels/README.md).
+
+Then take NOVA to production with your own accounts (fork this repository, then follow [Before you deploy](docs/production/before-you-deploy.md)): [From local n8n to production on AWS](docs/production/README.md), with a manual GitHub Actions deploy and undeploy, and an optional [ElevenLabs voice agent](docs/production/elevenlabs.md).
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -215,6 +230,8 @@ Complete the initial n8n account setup.
 Once the setting up of n8n account is done, you can start with the course.
 
 *[START HERE: Chapter 0 - Environment setup](docs/00-getting-started/README.md)*
+
+Then continue with *[The Four Levels: Prompt → Agent → Graph → Code Factory](docs/four-levels/README.md)*.
 ---
 
 ## About the mentor

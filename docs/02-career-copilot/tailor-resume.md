@@ -279,7 +279,7 @@ Purpose: configure the `googleDocs` operation for this stage of the workflow.
 
 ```json
 {
-  "folderId": "1MjY1DUgiSTjDH28-fJ7JTgeoYdBiLLXr",
+  "folderId": "RESELECT_IN_N8N",
   "title": "={{ 'Resume - ' + $('Edit Fields').first().json.candidate_name + ' - ' + $('Edit Fields').first().json.company + ' - ' + $('Edit Fields').first().json.job_title }}"
 }
 ```

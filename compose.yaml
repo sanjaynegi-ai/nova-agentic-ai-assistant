@@ -12,7 +12,9 @@ services:
       N8N_UNVERIFIED_PACKAGES_ENABLED: "false"
       N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env}
     volumes:
-      - n8n_data:/home/node/.n8n
+      # Default: Docker volume n8n_data. Set N8N_DATA_DIR in .env (for example ./n8n_data)
+      # to keep n8n's data in a folder on your drive instead.
+      - ${N8N_DATA_DIR:-n8n_data}:/home/node/.n8n
 
 volumes:
   n8n_data:

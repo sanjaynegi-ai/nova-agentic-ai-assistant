@@ -1,0 +1,237 @@
+{
+  "name": "NOVA Factory - Run Search with Config",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -660,
+        0
+      ],
+      "id": "5a432064-538b-5b58-82da-445765a55d0d",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"gitea_api\": \"http://gitea:3000/api/v1\",\n  \"owner\": \"nova-admin\",\n  \"repo\": \"nova-config\",\n  \"bot_login\": \"nova-bot\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -440,
+        0
+      ],
+      "id": "6e2f9056-3b0b-50df-864f-4eb3ccf177b3",
+      "name": "Factory Settings"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.gitea_api + '/repos/' + $json.owner + '/' + $json.repo + '/raw/config/search-defaults.json?ref=main' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -220,
+        0
+      ],
+      "id": "00f2dc37-8aaa-576e-a327-a9aae9b8415d",
+      "name": "Read Search Defaults",
+      "onError": "continueErrorOutput",
+      "notes": "Credential: Header Auth named 'Gitea bot token' (Name: Authorization, Value: token <Gitea bot token>)"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "novaSearchJobs01",
+          "mode": "id",
+          "cachedResultName": "NOVA - Search Jobs"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "q": "={{ $json.q }}",
+            "country": "={{ $json.country }}",
+            "worldwide": "={{ $json.worldwide }}",
+            "exclude_worldwide": "={{ $json.exclude_worldwide }}",
+            "seniority": "={{ $json.seniority }}",
+            "employment_type": "={{ $json.employment_type }}",
+            "sort": "={{ $json.sort }}",
+            "max_results": "={{ $json.max_results }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "q",
+              "displayName": "q",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "worldwide",
+              "displayName": "worldwide",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "exclude_worldwide",
+              "displayName": "exclude_worldwide",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "seniority",
+              "displayName": "seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "employment_type",
+              "displayName": "employment_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sort",
+              "displayName": "sort",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "max_results",
+              "displayName": "max_results",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -60
+      ],
+      "id": "5724cfd2-5214-5815-9283-6ac3c096a076",
+      "name": "Run Search Jobs"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({ status: 'error', message: 'Could not read config from Gitea: ' + String($json.error?.message ?? $json.error) }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        160
+      ],
+      "id": "96283509-4674-5672-a5f0-91410f17528c",
+      "name": "Return Error"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Factory Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Factory Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Search Defaults",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Search Defaults": {
+      "main": [
+        [
+          {
+            "node": "Run Search Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "novaFactoryRunCf",
+  "tags": []
+}

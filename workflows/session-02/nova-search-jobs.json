@@ -1,0 +1,396 @@
+{
+  "name": "NOVA - Search Jobs",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        160
+      ],
+      "id": "4742f0d4-d05f-52d0-b298-0fe03b6afeec",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"q\": \"Python Developer\",\n  \"country\": \"India\",\n  \"seniority\": \"senior\",\n  \"max_results\": 5\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -780,
+        160
+      ],
+      "id": "be113edc-96e6-5dab-914e-93a1cf3685e7",
+      "name": "Test Input"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "q"
+            },
+            {
+              "name": "country"
+            },
+            {
+              "name": "worldwide",
+              "type": "boolean"
+            },
+            {
+              "name": "exclude_worldwide",
+              "type": "boolean"
+            },
+            {
+              "name": "seniority"
+            },
+            {
+              "name": "employment_type"
+            },
+            {
+              "name": "company"
+            },
+            {
+              "name": "timezone"
+            },
+            {
+              "name": "sort"
+            },
+            {
+              "name": "page",
+              "type": "number"
+            },
+            {
+              "name": "max_results",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1000,
+        -40
+      ],
+      "id": "02560317-1a28-590d-948a-ff9becf446b7",
+      "name": "Sub-workflow Trigger"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const canon = (value, map) => String(value ?? '')\n    .split(',')\n    .map(v => v.trim())\n    .filter(Boolean)\n    .map(v => map[v.toLowerCase().replace(/[\\s_-]/g, '')] ?? v)\n    .join(',');\n  const seniorityMap = { entrylevel: 'Entry-level', entry: 'Entry-level', midlevel: 'Mid-level', mid: 'Mid-level', senior: 'Senior', manager: 'Manager', director: 'Director', executive: 'Executive' };\n  const employmentMap = { fulltime: 'Full Time', parttime: 'Part Time', contractor: 'Contractor', contract: 'Contractor', temporary: 'Temporary', intern: 'Intern', internship: 'Intern', volunteer: 'Volunteer', other: 'Other' };\n  const sortMap = { relevant: 'relevant', recent: 'recent', salaryasc: 'salaryAsc', salarydesc: 'salaryDesc', nameatoz: 'nameAToZ', nameztoa: 'nameZToA', jobs: 'jobs' };\n  const num = (v, fallback) => (v === undefined || v === null || v === '') ? fallback : Number(v);\n  const bool = v => v === true || v === 'true';\n  const sortRaw = String($json.sort ?? '').trim();\n  return {\n    q: String($json.q ?? '').trim(),\n    country: String($json.country ?? '').trim(),\n    worldwide: bool($json.worldwide),\n    exclude_worldwide: bool($json.exclude_worldwide),\n    seniority: canon($json.seniority, seniorityMap),\n    employment_type: canon($json.employment_type, employmentMap),\n    company: String($json.company ?? '').split(',').map(v => v.trim().toLowerCase()).filter(Boolean).join(','),\n    timezone: String($json.timezone ?? '').trim(),\n    sort: sortRaw ? (sortMap[sortRaw.toLowerCase()] ?? sortRaw) : 'relevant',\n    page: num($json.page, 1),\n    max_results: num($json.max_results, 5)\n  };\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -540,
+        60
+      ],
+      "id": "68e4e734-75bb-5543-a5b3-8700611c8086",
+      "name": "Normalize Input"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const allowed = {\n    sort: ['relevant', 'recent', 'salaryAsc', 'salaryDesc', 'nameAToZ', 'nameZToA', 'jobs'],\n    seniority: ['Entry-level', 'Mid-level', 'Senior', 'Manager', 'Director', 'Executive'],\n    employment_type: ['Full Time', 'Part Time', 'Contractor', 'Temporary', 'Intern', 'Volunteer', 'Other']\n  };\n  const notIn = (csv, list) => csv ? csv.split(',').filter(v => !list.includes(v)) : [];\n  const errors = [];\n  if (!Number.isInteger($json.page) || $json.page < 1) errors.push(`page must be a whole number of 1 or more (received: ${$json.page}).`);\n  if (!Number.isInteger($json.max_results) || $json.max_results < 1 || $json.max_results > 20) errors.push(`max_results must be a whole number from 1 to 20 (received: ${$json.max_results}).`);\n  if (!allowed.sort.includes($json.sort)) errors.push(`sort \"${$json.sort}\" is not allowed. Use one of: ${allowed.sort.join(', ')}.`);\n  const badSeniority = notIn($json.seniority, allowed.seniority);\n  if (badSeniority.length) errors.push(`seniority \"${badSeniority.join(', ')}\" is not allowed. Use one or more of: ${allowed.seniority.join(', ')}.`);\n  const badEmployment = notIn($json.employment_type, allowed.employment_type);\n  if (badEmployment.length) errors.push(`employment_type \"${badEmployment.join(', ')}\" is not allowed. Use one or more of: ${allowed.employment_type.join(', ')}.`);\n  if ($json.country.includes(',')) errors.push('country accepts one country only.');\n  if ($json.exclude_worldwide && !$json.country) errors.push('exclude_worldwide needs a country.');\n  if ($json.worldwide && $json.exclude_worldwide) errors.push('worldwide and exclude_worldwide cannot both be true.');\n  if ($json.company && !$json.company.split(',').every(v => /^[a-z0-9-]+$/.test(v))) errors.push('company must be company slugs such as linear or linear,vercel (lowercase letters, digits and hyphens).');\n  if ($json.q.length > 200) errors.push('q must be 200 characters or fewer.');\n  return { ...$json, validation_errors: errors, allowed_values: allowed };\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -320,
+        60
+      ],
+      "id": "396e0b5b-2a07-5b9f-b8cb-97f011255afe",
+      "name": "Check Input"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "61bae5ce-c7e3-5201-8eca-b28cdd81d3b0",
+              "leftValue": "={{ $json.validation_errors.length === 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -100,
+        60
+      ],
+      "id": "8eba8e44-395e-58cd-bdfe-e5000badf253",
+      "name": "Input Valid?"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({\n  status: 'invalid_input',\n  source: 'Himalayas',\n  message: 'The search was not run. Fix these inputs and call search_jobs once more: ' + $json.validation_errors.join(' '),\n  errors: $json.validation_errors,\n  allowed_values: $json.allowed_values,\n  returned_count: 0,\n  jobs: []\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        200
+      ],
+      "id": "8064a6cf-47a8-5217-9d41-5b64679789c5",
+      "name": "Return Invalid Input"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ ({\n  query_params: Object.fromEntries(\n    Object.entries({\n      q: $json.q,\n      country: $json.country,\n      worldwide: $json.worldwide ? 'true' : '',\n      exclude_worldwide: $json.exclude_worldwide ? 'true' : '',\n      seniority: $json.seniority,\n      employment_type: $json.employment_type,\n      company: $json.company,\n      timezone: $json.timezone,\n      sort: $json.sort,\n      page: String($json.page)\n    }).filter(([key, value]) => value !== '' && value !== null && value !== undefined)\n  ),\n  max_results: $json.max_results\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        -40
+      ],
+      "id": "c370b83c-fb2d-55df-80d8-536b4a9d2c4e",
+      "name": "Build Query Parameters"
+    },
+    {
+      "parameters": {
+        "url": "https://himalayas.app/jobs/api/search",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify($json.query_params) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        340,
+        -40
+      ],
+      "id": "95435025-6493-5783-9dd2-5ff27d6477c5",
+      "name": "Search Himalayas",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "50dc55a9-7392-592a-ab83-a62a4fe14f22",
+              "leftValue": "={{ Array.isArray($json.jobs) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        560,
+        -100
+      ],
+      "id": "47bff85f-a2d2-52c6-9c77-173592faef96",
+      "name": "Response Has Jobs?"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const input = $('Normalize Input').first().json;\n  const rawJobs = $json.jobs;\n  const now = Math.floor(Date.now() / 1000);\n  const uniqueJobs = rawJobs.filter((job, index, all) =>\n    job.guid &&\n    (!job.expiryDate || Number(job.expiryDate) > now) &&\n    all.findIndex(item => item.guid === job.guid) === index\n  );\n  const jobs = uniqueJobs.slice(0, input.max_results).map(job => ({\n    job_guid: job.guid,\n    job_title: job.title ?? '',\n    company: job.companyName ?? '',\n    company_slug: job.companySlug ?? '',\n    employment_type: job.employmentType ?? '',\n    seniority: job.seniority ?? [],\n    min_salary: job.minSalary ?? null,\n    max_salary: job.maxSalary ?? null,\n    currency: job.currency ?? null,\n    salary_period: job.salaryPeriod ?? null,\n    location_restrictions: job.locationRestrictions ?? [],\n    timezone_restrictions: job.timezoneRestrictions ?? [],\n    categories: job.categories ?? [],\n    description: String(job.excerpt ?? '').slice(0, 700),\n    updated_at: job.pubDate ? new Date(Number(job.pubDate) * 1000).toISOString() : null,\n    expiry_date: job.expiryDate ? new Date(Number(job.expiryDate) * 1000).toISOString() : null,\n    application_link: job.applicationLink ?? '',\n    source: 'Himalayas'\n  }));\n  const moreOnThisPage = uniqueJobs.length > jobs.length;\n  let message = jobs.length > 0 ? `Found ${jobs.length} jobs on page ${input.page}.` : `No usable jobs on page ${input.page}.`;\n  if (moreOnThisPage) message += ` ${uniqueJobs.length - jobs.length} more jobs on this page were not returned. To see them, call again with the same page and a higher max_results (up to 20).`;\n  if (rawJobs.length > 0 && !moreOnThisPage) message += ` More results may exist on page ${input.page + 1}.`;\n  return {\n    status: jobs.length > 0 ? 'success' : 'no_results',\n    message,\n    source: 'Himalayas',\n    source_url: 'https://himalayas.app',\n    attribution: 'Job data from Himalayas (https://himalayas.app). Use each application_link unchanged.',\n    search_criteria: input,\n    page: input.page,\n    total_count_estimate: $json.totalCount ?? null,\n    page_count: rawJobs.length,\n    available_count: uniqueJobs.length,\n    returned_count: jobs.length,\n    more_on_this_page: moreOnThisPage,\n    next_page: rawJobs.length > 0 ? input.page + 1 : null,\n    retrieved_at: $now.toISO(),\n    jobs\n  };\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        -180
+      ],
+      "id": "4e394892-6b3a-5933-a4b3-7f958f6a4a41",
+      "name": "Return Jobs"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => {\n  const detail = $json.error ? String($json.error.message ?? $json.error) : 'The response did not contain a jobs list.';\n  return {\n    status: 'api_error',\n    source: 'Himalayas',\n    message: 'The Himalayas job search failed: ' + detail + ' Tell the user job search is temporarily unavailable. Retry at most once.',\n    search_criteria: $('Normalize Input').first().json,\n    returned_count: 0,\n    jobs: []\n  };\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        80
+      ],
+      "id": "60ee887d-a629-5575-968a-35cfe6e867ba",
+      "name": "Return API Error"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Test Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Input": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sub-workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Check Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Input": {
+      "main": [
+        [
+          {
+            "node": "Input Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Valid?": {
+      "main": [
+        [
+          {
+            "node": "Build Query Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Invalid Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Query Parameters": {
+      "main": [
+        [
+          {
+            "node": "Search Himalayas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Himalayas": {
+      "main": [
+        [
+          {
+            "node": "Response Has Jobs?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return API Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Has Jobs?": {
+      "main": [
+        [
+          {
+            "node": "Return Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return API Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "id": "novaSearchJobs01",
+  "tags": []
+}

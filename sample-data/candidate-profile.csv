@@ -1,2 +1,24 @@
 candidate_id,name,master_resume,country,timezone,target_roles
-C001,Alex Morgan,"Fictional engineer: 3 years Python, FastAPI, SQL, Git, n8n, OpenAI API, Docker basics. BSc Computer Science.",India,Asia/Kolkata,"Python Developer, AI Engineer"
+C001,Alex Morgan,"ALEX MORGAN
+AI AUTOMATION & BACKEND ENGINEER
+
+SUMMARY
+Backend engineer with 3 years of experience developing Python APIs, SQL applications, and business process automation.
+
+SKILLS
+Python, FastAPI, REST APIs, PostgreSQL, SQL, Git, GitHub Actions, n8n, OpenAI API, Docker basics.
+
+EXPERIENCE
+Backend Engineer | ExampleTech | January 2023 - Present
+- Built and maintained Python and FastAPI services.
+- Developed SQL reporting workflows for internal dashboards.
+- Automated recurring operational processes.
+- Integrated OpenAI API into an internal support prototype.
+
+PROJECTS
+AI Support Assistant
+- Created a prototype using OpenAI API and internal FAQ content.
+- Connected the assistant to a Python backend service.
+
+EDUCATION
+BSc Computer Science | Example University | 2022",India,Asia/Kolkata,"Python Developer, AI Engineer"
